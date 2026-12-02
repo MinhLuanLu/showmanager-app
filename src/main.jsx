@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, HashRouter, NavLink, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import './styles.css';
 import { I18nProvider, useT } from './i18n.jsx';
 import { ToastProvider, useApi } from './components/ui.jsx';
@@ -20,6 +20,10 @@ import PrintView from './reports/PrintView.jsx';
 function Layout({ children }) {
   const { t, lang, setLang } = useT();
   const [settings] = useApi('/settings');
+  // On phones the sidebar is a slide-in menu; close it whenever the page changes.
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  useEffect(() => { setMenuOpen(false); }, [pathname]);
   const steps = [
     ['/setup', t('Show setup')],
     ['/exhibitors', t('Exhibitors')],
@@ -28,7 +32,12 @@ function Layout({ children }) {
     ['/results', t('Results')],
   ];
   return (
-    <div className="app">
+    <div className={`app ${menuOpen ? 'menu-open' : ''}`}>
+      <header className="topbar">
+        <button className="menu-btn" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>☰</button>
+        <div className="topbar-title">🐓 {settings?.show_name || 'ShowManager'}</div>
+      </header>
+      <div className="menu-backdrop" onClick={() => setMenuOpen(false)} />
       <aside className="sidebar">
         <div className="brand">🐓 ShowManager</div>
         <div className="brand-sub">{settings?.show_name || '—'}<br />{settings?.show_dates}</div>

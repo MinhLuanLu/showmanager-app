@@ -45,3 +45,10 @@ table.p.boxed td { border: 1px solid #999; height: 7mm; }
   .sheet.labels { page: labels; width: 210mm; }
   .sheet + .sheet { break-before: page; }
 }
+
+/* print preview on a phone: keep the real A4 layout, scroll sideways */
+@media screen and (max-width: 800px) {
+  .print-root { overflow-x: auto; }
+  .print-bar { padding: 8px 10px; }
+  .sheet { margin: 0 8px 12px; }
+}
