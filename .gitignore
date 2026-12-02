@@ -1,0 +1,26 @@
+node_modules/
+dist/
+
+# Show data contains real names, addresses and emails - never commit it
+data/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Old Access files (also contain personal data)
+*.accdb
+*.accde
+*.mdb
+*.laccdb
+._*
+
+# Local / editor files
+.env
+.env.*
+.claude/settings.local.json
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
