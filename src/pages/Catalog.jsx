@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../api.js';
+import { api, pageHref } from '../api.js';
 import { useT } from '../i18n.jsx';
 import { Field, useApi, useToast } from '../components/ui.jsx';
 
@@ -39,7 +39,7 @@ export default function Catalog() {
       <div className="page-head">
         <div><h1>{t('Catalogue')}</h1><div className="muted">Give every animal its catalogue number once registration is closed.</div></div>
         <div className="row" style={{ flex: '0 0 auto' }}>
-          <a className="btn auto" href="/print/catalog" target="_blank" rel="noreferrer">🖨 {t('Print')} {t('Catalogue').toLowerCase()}</a>
+          <a className="btn auto" href={pageHref('/print/catalog')} target="_blank" rel="noreferrer">🖨 {t('Print')} {t('Catalogue').toLowerCase()}</a>
         </div>
       </div>
 

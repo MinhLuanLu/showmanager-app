@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { api, sortName } from '../api.js';
+import { api, sortName, pageHref } from '../api.js';
 import { useT } from '../i18n.jsx';
 import { Combobox, EditableTable, Field, invalidateLookups, useApi, useLookups, useToast } from '../components/ui.jsx';
 
@@ -11,8 +11,8 @@ export default function Judges() {
       <div className="page-head">
         <div><h1>{t('Judges')}</h1><div className="muted">Decide which judge judges which breed / catalogue range.</div></div>
         <div className="row" style={{ flex: '0 0 auto' }}>
-          <a className="btn auto" href="/print/judge-catalog" target="_blank" rel="noreferrer">🖨 Judge catalogues</a>
-          <a className="btn auto" href="/print/judge-list" target="_blank" rel="noreferrer">🖨 Judge list</a>
+          <a className="btn auto" href={pageHref('/print/judge-catalog')} target="_blank" rel="noreferrer">🖨 Judge catalogues</a>
+          <a className="btn auto" href={pageHref('/print/judge-list')} target="_blank" rel="noreferrer">🖨 Judge list</a>
         </div>
       </div>
       <div className="tabs">

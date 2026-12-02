@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { api } from '../api.js';
+import { api, STATIC } from '../api.js';
 import { useT } from '../i18n.jsx';
-import { Field, useApi, useToast } from '../components/ui.jsx';
+import { Field, useApi, useToast, DownloadLink } from '../components/ui.jsx';
 
 export default function Setup() {
   const { t } = useT();
@@ -25,7 +25,7 @@ export default function Setup() {
     <Field label={label}><textarea rows={rows} value={s[k] ?? ''} onChange={(e) => up(k, e.target.value)} /></Field>
   );
   const newShow = async () => {
-    const keep = confirm('Start a new show?\n\nAll animals, catalogue numbers, results and judge assignments will be removed. A backup is made first.\n\nOK = keep exhibitor addresses (recommended)\nCancel = do nothing');
+    const keep = confirm('Start a new show?\n\nAll animals, catalogue numbers, results and judge assignments will be removed. ' + (STATIC ? 'Download a backup first if you want to keep them.' : 'A backup is made first.') + '\n\nOK = keep exhibitor addresses (recommended)\nCancel = do nothing');
     if (!keep) return;
     try {
       const r = await api.post('/new-show', { keepExhibitors: true });
@@ -78,11 +78,25 @@ export default function Setup() {
       <div className="card">
         <h2>{t('Backup & new show')}</h2>
         <div className="row" style={{ marginBottom: 10 }}>
-          <a className="btn auto primary" href="/api/backup">⬇ {t('Download backup')}</a>
+          <DownloadLink className="btn auto primary" url="/backup">⬇ {t('Download backup')}</DownloadLink>
           <button className="auto danger" onClick={newShow}>{t('Start a new show')}…</button>
         </div>
-        <p className="muted small">All data lives in one file: <code>showmanager-app/data/showmanager.db</code>. Copy it to back up or move to another PC.
-          Backups made automatically before starting a new show are kept in <code>data/backups</code>.</p>
+        {STATIC ? (
+          <>
+            <p className="muted small"><b>Test version:</b> there is no server. All data is saved only in this web browser on this computer.
+              Clearing the browser's site data deletes it, and other people or devices do not see it. Download a backup to keep it.</p>
+            <label className="btn auto">⬆ Restore backup (.db)
+              <input type="file" accept=".db,.sqlite" style={{ display: 'none' }} onChange={async (e) => {
+                const f = e.target.files[0]; e.target.value = '';
+                if (!f || !confirm(`Replace ALL data in this browser with ${f.name}?`)) return;
+                try { await api.restoreBackup(f); location.reload(); } catch (err) { toast(err.message, true); }
+              }} />
+            </label>
+          </>
+        ) : (
+          <p className="muted small">All data lives in one file: <code>showmanager-app/data/showmanager.db</code>. Copy it to back up or move to another PC.
+            Backups made automatically before starting a new show are kept in <code>data/backups</code>.</p>
+        )}
         {backups?.length > 0 && (
           <table className="t dense" style={{ maxWidth: 600 }}>
             <tbody>{backups.slice(0, 10).map((b) => <tr key={b.name}><td>{b.name}</td><td className="num muted">{Math.round(b.size / 1024)} KB</td></tr>)}</tbody>

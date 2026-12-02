@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useT } from '../i18n.jsx';
 import { REPORTS } from '../reports/PrintView.jsx';
+import { DownloadLink } from '../components/ui.jsx';
 
 const SECTIONS = [
   ['Before the show', ['catalog', 'exhibitor-list', 'confirmation', 'cashcards', 'judge-catalog', 'judge-list', 'score-cards', 'labels', 'transport', 'by-club']],
@@ -15,8 +16,8 @@ export default function Reports() {
       <div className="page-head">
         <div><h1>{t('Reports & printing')}</h1><div className="muted">Each report opens as a print preview. Use <b>Print / Save as PDF</b> to print or email it.</div></div>
         <div className="row" style={{ flex: '0 0 auto' }}>
-          <a className="btn auto" href="/api/export/animals.xlsx">{t('Animals')} → Excel</a>
-          <a className="btn auto" href="/api/export/exhibitors.xlsx">{t('Exhibitors')} → Excel</a>
+          <DownloadLink url="/export/animals.xlsx">{t('Animals')} → Excel</DownloadLink>
+          <DownloadLink url="/export/exhibitors.xlsx">{t('Exhibitors')} → Excel</DownloadLink>
         </div>
       </div>
       {SECTIONS.map(([title, keys]) => (

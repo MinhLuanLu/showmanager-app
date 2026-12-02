@@ -2,6 +2,9 @@ import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { feeBreakdown } from './shared.js';
+
+export { feeBreakdown, ANIMAL_SELECT } from './shared.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const DATA_DIR = path.resolve(__dirname, '..', 'data');
@@ -95,29 +98,6 @@ export function updateRow(table, cols, pkValue, data, pk = 'id') {
 
 // ---------------------------------------------------------------- business logic
 
-/**
- * Exhibitor fee breakdown. Reconstructed from the Access INFO/UTSTILLER fields:
- * entry fee + animals x (senior|junior price) + catalogues x price
- * + postage (if catalogue is posted) + collections x price + manual adjustment.
- */
-export function feeBreakdown(ex, s, counts) {
-  const animals = counts?.animals ?? 0;
-  const collections = counts?.collections ?? 0;
-  const junior = String(ex.class || '').toUpperCase().startsWith('J');
-  const lines = [];
-  if (animals > 0 && s.entry_fee) lines.push({ key: 'entry', qty: 1, price: s.entry_fee });
-  if (animals > 0) lines.push({ key: junior ? 'animals_jr' : 'animals_sr', qty: animals, price: junior ? s.price_junior : s.price_senior });
-  if (ex.catalogs > 0) lines.push({ key: 'catalogs', qty: ex.catalogs, price: s.price_catalog });
-  if (ex.send_catalog && s.postage) lines.push({ key: 'postage', qty: 1, price: s.postage });
-  if (collections > 0 && s.price_collection) lines.push({ key: 'collections', qty: collections, price: s.price_collection });
-  if (ex.extra_fee) lines.push({ key: 'extra', qty: 1, price: ex.extra_fee });
-  for (const l of lines) l.total = round2((l.qty || 0) * (l.price || 0));
-  const due = round2(lines.reduce((a, l) => a + l.total, 0));
-  return { lines, due, paid: ex.paid || 0, balance: round2(due - (ex.paid || 0)) };
-}
-
-const round2 = (n) => Math.round(n * 100) / 100;
-
 export function getSettings() {
   return get('SELECT * FROM settings WHERE id = 1');
 }
@@ -138,18 +118,6 @@ export function exhibitorsWithTotals(where = '', ...params) {
     return { ...r, due: f.due, balance: f.balance, fee_lines: f.lines };
   });
 }
-
-export const ANIMAL_SELECT = `
-  SELECT a.*, b.name AS breed_name, b.group_id, b.judging_note, g.name AS group_name,
-    col.name AS color_name, v.name AS variant_name,
-    e.last_name, e.first_name, e.class, e.club, e.country, cl.name AS club_name
-  FROM animals a
-  LEFT JOIN breeds b ON b.id = a.breed_id
-  LEFT JOIN groups g ON g.id = b.group_id
-  LEFT JOIN colors col ON col.id = a.color_id
-  LEFT JOIN variants v ON v.id = a.variant_id AND a.variant_id <> 0
-  LEFT JOIN exhibitors e ON e.id = a.exhibitor_id
-  LEFT JOIN clubs cl ON cl.code = e.club`;
 
 /**
  * Assign catalogue numbers. Same order as the Access query qryKatDyr:

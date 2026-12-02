@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { api } from '../api.js';
+import { api, STATIC } from '../api.js';
 import { useT } from '../i18n.jsx';
 
 // ------------------------------------------------------------ toast
@@ -20,6 +20,14 @@ export function ToastProvider({ children }) {
   );
 }
 export const useToast = () => useContext(ToastCtx);
+
+/** Link to a file from the API (Excel export, backup). In the static build the file is made in the browser. */
+export function DownloadLink({ url, className = 'btn auto', children }) {
+  const toast = useToast();
+  if (!STATIC) return <a className={className} href={`/api${url}`}>{children}</a>;
+  const click = (e) => { e.preventDefault(); api.download(url).catch((err) => toast(err.message, true)); };
+  return <a className={className} href="#" onClick={click}>{children}</a>;
+}
 
 // ------------------------------------------------------------ data loading
 export function useApi(url, deps = []) {

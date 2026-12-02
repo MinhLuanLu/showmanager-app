@@ -7,6 +7,7 @@ import {
   exhibitorsWithTotals, ANIMAL_SELECT, generateCatalog, breedRanges, DATA_DIR, DB_PATH,
 } from './db.js';
 import { importResultsWorkbook, exportWorkbook } from './excel.js';
+import { SETTINGS_COLS, REF, EX_COLS, AN_COLS } from './shared.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 5174;
@@ -26,22 +27,10 @@ export function createApp() {
   };
 
   // ------------------------------------------------------------ settings
-  const SETTINGS_COLS = ['show_name', 'show_dates', 'entry_fee', 'price_senior', 'price_junior', 'price_catalog',
-    'postage', 'price_collection', 'young_year', 'catalog_start', 'cash_card_text', 'payment_info',
-    'vaccination_text', 'email_subject', 'email_text', 'email_subject2', 'email_text2', 'email_subject3',
-    'email_text3', 'currency'];
   app.get('/api/settings', h(() => getSettings()));
   app.put('/api/settings', h((req) => { updateRow('settings', SETTINGS_COLS, 1, req.body); return getSettings(); }));
 
   // ------------------------------------------------------------ reference tables (generic CRUD)
-  const REF = {
-    groups: { cols: ['id', 'name', 'name2', 'active'], order: 'id' },
-    breeds: { cols: ['id', 'name', 'name2', 'group_id', 'judging_note', 'color_from', 'color_to'], order: 'name COLLATE NOCASE' },
-    colors: { cols: ['id', 'name', 'name2'], order: 'name COLLATE NOCASE' },
-    variants: { cols: ['id', 'name', 'name2'], order: 'id' },
-    clubs: { cols: ['code', 'name'], order: 'code', pk: 'code' },
-    judges: { cols: ['id', 'last_name', 'first_name', 'address', 'postcode', 'city', 'country', 'club', 'email', 'phone'], order: 'last_name COLLATE NOCASE, first_name COLLATE NOCASE' },
-  };
   for (const [table, cfg] of Object.entries(REF)) {
     const pk = cfg.pk || 'id';
     app.get(`/api/${table}`, h(() => all(`SELECT * FROM ${table} ORDER BY ${cfg.order}`)));
@@ -68,10 +57,6 @@ export function createApp() {
   }
 
   // ------------------------------------------------------------ exhibitors
-  const EX_COLS = ['id', 'last_name', 'first_name', 'address', 'postcode', 'city', 'country', 'phone', 'email', 'club',
-    'class', 'catalogs', 'send_catalog', 'boxes', 'transport', 'transport_out', 'transport_back', 'extra_fee', 'paid',
-    'vaccination_received', 'cash_card_sent', 'notes'];
-
   app.get('/api/exhibitors', h(() => exhibitorsWithTotals()));
   app.get('/api/exhibitors/:id', h((req) => {
     const ex = exhibitorsWithTotals('WHERE e.id = ?', req.params.id)[0];
@@ -91,10 +76,6 @@ export function createApp() {
   app.delete('/api/exhibitors/:id', h((req) => { run('DELETE FROM exhibitors WHERE id = ?', req.params.id); return { ok: true }; }));
 
   // ------------------------------------------------------------ animals
-  const AN_COLS = ['catalog_no', 'sub_no', 'exhibitor_id', 'ring_no', 'breed_id', 'color_id', 'variant_id', 'sex', 'young',
-    'own_breed', 'collection', 'aviary', 'price', 'note', 'points', 'certificate', 'group_winner', 'winner', 'prize1',
-    'prize2', 'collection_points'];
-
   app.get('/api/animals', h((req) => {
     const w = []; const p = [];
     if (req.query.exhibitor) { w.push('a.exhibitor_id = ?'); p.push(req.query.exhibitor); }

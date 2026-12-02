@@ -93,6 +93,23 @@ entry fee (if the exhibitor has animals)
 - `data/` and Access files are in `.gitignore`. **Never commit them**: they contain names, addresses and emails.
 - Run the app on one PC at a time. It works inside OneDrive/Dropbox folders, but not from two PCs at once.
 
+## Test version on GitHub Pages (no server)
+
+There is also a frontend-only build for trying the app out. It runs the same SQLite database **inside the browser**
+(sql.js / WebAssembly) and saves it in that browser's IndexedDB, so no server is needed.
+
+```bash
+npm run dev:static     # try it locally
+npm run build:static   # output in dist-static/
+```
+
+`.github/workflows/pages.yml` publishes it on every push to `main`. Turn it on once in the repository:
+**Settings → Pages → Source: GitHub Actions**. It then appears at `https://<user>.github.io/<repo>/`.
+
+Limits of the test version: each browser has its own separate data (nothing is shared between people or devices),
+clearing site data deletes it, and anyone with the link can open the page. **Do not put real exhibitors' personal
+data in it.** *Show setup* has *Download backup* / *Restore backup* (`.db` files, the same format as the server version).
+
 ## Development
 
 ```bash
@@ -103,6 +120,7 @@ npm test        # API + calculation tests (in-memory database)
 | Folder | Contents |
 |---|---|
 | `server/` | Express API and SQLite (Node's built-in `node:sqlite`, so no native modules to compile) |
+| `src/local/` | Browser-only database + API for the GitHub Pages test version (`server/shared.js` is shared with the server) |
 | `src/pages/` | The screens |
 | `src/reports/` | Printable reports and the best pair / best collection calculations |
 | `scripts/` | Access import, demo data, dev runner |

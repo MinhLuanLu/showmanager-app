@@ -1,9 +1,10 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, NavLink, Route, Routes } from 'react-router-dom';
 import './styles.css';
 import { I18nProvider, useT } from './i18n.jsx';
 import { ToastProvider, useApi } from './components/ui.jsx';
+import { STATIC } from './api.js';
 import Dashboard from './pages/Dashboard.jsx';
 import Exhibitors from './pages/Exhibitors.jsx';
 import ExhibitorDetail from './pages/ExhibitorDetail.jsx';
@@ -79,13 +80,16 @@ function App() {
   );
 }
 
+// The static build (GitHub Pages) has no server to send every path to index.html, so it uses #/ URLs.
+const Router = STATIC ? HashRouter : BrowserRouter;
+
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <I18nProvider>
       <ToastProvider>
-        <BrowserRouter>
+        <Router>
           <App />
-        </BrowserRouter>
+        </Router>
       </ToastProvider>
     </I18nProvider>
   </React.StrictMode>,

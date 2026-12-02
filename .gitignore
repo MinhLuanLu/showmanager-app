@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-static/
 
 # Show data contains real names, addresses and emails - never commit it
 data/

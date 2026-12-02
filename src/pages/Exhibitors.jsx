@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { money } from '../api.js';
 import { useT } from '../i18n.jsx';
-import { useApi } from '../components/ui.jsx';
+import { useApi, DownloadLink } from '../components/ui.jsx';
 
 export default function Exhibitors() {
   const { t } = useT();
@@ -42,7 +42,7 @@ export default function Exhibitors() {
       <div className="page-head">
         <div><h1>{t('Exhibitors')}</h1><div className="muted">Click a row to open it and register animals.</div></div>
         <div className="row" style={{ flex: '0 0 auto' }}>
-          <a className="btn auto" href="/api/export/exhibitors.xlsx">{t('Export to Excel')}</a>
+          <DownloadLink url="/export/exhibitors.xlsx">{t('Export to Excel')}</DownloadLink>
           <button className="primary auto" onClick={newExhibitor}>+ {t('New exhibitor')}</button>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import { api, sortName } from '../api.js';
+import { api, sortName, pageHref } from '../api.js';
 import { useT } from '../i18n.jsx';
-import { Field, useApi, useLookups, useToast } from '../components/ui.jsx';
+import { Field, useApi, useLookups, useToast, DownloadLink } from '../components/ui.jsx';
 
 const FIELDS = ['points', 'prize1', 'prize2', 'winner', 'group_winner'];
 
@@ -56,8 +56,8 @@ export default function Results() {
       <div className="page-head">
         <div><h1>{t('Enter results')}</h1><div className="muted">Type points and press <b>Enter</b> — it saves and moves to the next animal.</div></div>
         <div className="row" style={{ flex: '0 0 auto' }}>
-          <a className="btn auto" href="/print/winners" target="_blank" rel="noreferrer">🖨 Prize list</a>
-          <a className="btn auto" href="/print/catalog?results=1" target="_blank" rel="noreferrer">🖨 Catalogue with results</a>
+          <a className="btn auto" href={pageHref('/print/winners')} target="_blank" rel="noreferrer">🖨 Prize list</a>
+          <a className="btn auto" href={pageHref('/print/catalog?results=1')} target="_blank" rel="noreferrer">🖨 Catalogue with results</a>
         </div>
       </div>
 
@@ -83,7 +83,7 @@ export default function Results() {
           </p>
           <div className="row">
             <input className="auto" type="file" accept=".xlsx,.csv" disabled={importing} onChange={(e) => { upload(e.target.files[0]); e.target.value = ''; }} />
-            <a className="btn auto" href="/api/export/results-template.xlsx">{t('Download Excel template')}</a>
+            <DownloadLink url="/export/results-template.xlsx">{t('Download Excel template')}</DownloadLink>
           </div>
         </div>
       </div>

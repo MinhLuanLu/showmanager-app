@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useT } from '../i18n.jsx';
-import { useApi, useLookups } from '../components/ui.jsx';
+import { useApi, useLookups, DownloadLink } from '../components/ui.jsx';
 
 export default function Animals() {
   const { t } = useT();
@@ -29,8 +29,8 @@ export default function Animals() {
       <div className="page-head">
         <div><h1>{t('Animals')}</h1><div className="muted">All registered animals. Click the exhibitor to edit an animal.</div></div>
         <div className="row" style={{ flex: '0 0 auto' }}>
-          <a className="btn auto" href="/api/export/animals.xlsx">{t('Export to Excel')}</a>
-          <a className="btn auto" href="/api/export/for-sale.xlsx">{t('For sale')} (Excel)</a>
+          <DownloadLink url="/export/animals.xlsx">{t('Export to Excel')}</DownloadLink>
+          <DownloadLink url="/export/for-sale.xlsx">{t('For sale')} (Excel)</DownloadLink>
         </div>
       </div>
       <div className="row" style={{ marginBottom: 12 }}>
